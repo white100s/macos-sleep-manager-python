@@ -4,7 +4,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.user.sleep-notifier</string>
+  <string>net.sunho.sleep-manager</string>
 
   <key>ProgramArguments</key>
   <array>
@@ -19,10 +19,10 @@
   <true/>
 
   <key>StandardOutPath</key>
-  <string>/Users/coding/Library/Logs/sleep-notifier.log</string>
+  <string>/Users/coding/Library/Logs/sleep-manager.log</string>
 
   <key>StandardErrorPath</key>
-  <string>/Users/coding/Library/Logs/sleep-notifier.log</string>
+  <string>/Users/coding/Library/Logs/sleep-manager.log</string>
 
   <key>EnvironmentVariables</key>
   <dict>

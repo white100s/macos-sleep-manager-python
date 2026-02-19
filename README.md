@@ -1,106 +1,193 @@
-# sleep-notifier
+# Sunho Sleep Manager
 
-macOS 노트북 덮개 열기/닫기를 감지해 Slack으로 알림을 보내는 메뉴바 앱.
+![macOS](https://img.shields.io/badge/macOS-12%2B-black?logo=apple&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![PyObjC](https://img.shields.io/badge/PyObjC-Cocoa-orange)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## 기능
+> **Sunho Sleep Manager** is a macOS menu bar app that sends Slack notifications when your laptop lid closes or opens, and lets you block/allow sleep with one click.
 
-- **덮개 닫힘 / 열림 → Slack 알림** (Incoming Webhook)
-- **메뉴바 아이콘**으로 Sleep 차단/허용 토글
-  - 💤 Sleep 허용 중
-  - 🔒 Sleep 차단 중 (`pmset disablesleep 1`)
-- 로그인 시 자동 실행 (LaunchAgent)
+---
 
-## 요구사항
+## Features
 
-- macOS 12 Monterey 이상
-- Python 3 (macOS 기본 내장)
-- PyObjC (`setup.sh`가 자동 설치)
+- **Lid close / open → Slack notification** (via Incoming Webhook)
+- **Menu bar toggle** — block or allow sleep instantly
+  - `SL` (normal) — sleep allowed
+  - `SL` + underline — sleep blocked (`pmset disablesleep 1`)
+- **Remote HTTP API** — control sleep state over Tailscale from any device
+- **i18n** — UI and default Slack messages automatically match your macOS language
+  Supported: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Français · Deutsch · Español
+- **Recent history** — last 10 sleep/wake events shown in the menu
+- **Runs at login** via LaunchAgent
 
-## 설치
+---
 
-### 1. 저장소 클론
+## Requirements
+
+- macOS 12 Monterey or later
+- Python 3 (pre-installed on macOS)
+- PyObjC — Cocoa bridge for Python (installed automatically by `setup.sh`)
+
+---
+
+## Installation
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/sleep-notifier.git
-cd sleep-notifier
+git clone https://github.com/<your-username>/sleep-manager.git
+cd sleep-manager
 ```
 
-### 2. Slack Webhook URL 설정
+### 2. Create a Slack Incoming Webhook
 
-`config.json`을 열어 `slack_webhook_url` 값을 실제 URL로 교체합니다.
+Go to <https://api.slack.com/apps> → create an app → enable **Incoming Webhooks** → copy the URL.
 
-> Webhook URL 발급: <https://api.slack.com/apps> → 앱 생성 → Incoming Webhooks 활성화
+### 3. Configure `config.json`
 
 ```json
 {
   "slack_webhook_url": "https://hooks.slack.com/services/XXX/YYY/ZZZ",
   "include_computer_name": true,
   "computer_name": "",
+  "language": "",
   "messages": {
-    "sleep": ":zzz: *{computer_name}* 덮개가 닫혔습니다.",
-    "wake": ":sunny: *{computer_name}* 덮개가 열렸습니다."
-  }
+    "sleep": "",
+    "wake": ""
+  },
+  "api_port": 8765,
+  "api_token": ""
 }
 ```
 
-`computer_name`을 비워 두면 `hostname`을 자동으로 사용합니다.
+| Key | Default | Notes |
+|-----|---------|-------|
+| `slack_webhook_url` | *(required)* | Slack Incoming Webhook URL |
+| `include_computer_name` | `true` | Prepend hostname to messages |
+| `computer_name` | `""` | Empty = auto-detect via `hostname` |
+| `language` | `""` | Empty = auto-detect from macOS. Override with `"en"`, `"ko"`, `"ja"`, `"zh-Hans"`, `"zh-Hant"`, `"fr"`, `"de"`, or `"es"` |
+| `messages.sleep` / `.wake` | `""` | Empty = use locale default. Supports `{computer_name}` placeholder |
+| `api_port` | `8765` | HTTP API listen port |
+| `api_token` | `""` | Empty = no auth. Set to require `X-Token: <token>` header |
 
-### 3. 설치 스크립트 실행
+### 4. Run the install script
 
 ```bash
 bash setup.sh
 ```
 
-스크립트가 자동으로 처리하는 항목:
-- PyObjC 설치 확인
-- `~/Library/LaunchAgents/`에 plist 등록
-- `sudo pmset` 권한을 `/etc/sudoers.d/sleep-notifier`에 추가 (최초 1회 관리자 암호 입력)
+The script will:
+- Install PyObjC if not already present
+- Register `net.sunho.sleep-manager.plist` under `~/Library/LaunchAgents/`
+- Grant passwordless `sudo pmset` access via `/etc/sudoers.d/sleep-manager`
+  (requires your admin password one time only)
 
-## 동작 확인
+---
+
+## Running Manually
 
 ```bash
-# 서비스 실행 확인
-launchctl list | grep sleep-notifier
-
-# 실시간 로그
-tail -f ~/Library/Logs/sleep-notifier.log
+python3 sleep_notifier.py
 ```
 
-## 서비스 관리
+---
+
+## Verifying It Works
 
 ```bash
-PLIST=~/Library/LaunchAgents/com.user.sleep-notifier.plist
+# Check the service is running
+launchctl list | grep sleep-manager
 
-# 중지
+# Follow live logs
+tail -f ~/Library/Logs/sleep-manager.log
+```
+
+---
+
+## Service Management
+
+```bash
+PLIST=~/Library/LaunchAgents/net.sunho.sleep-manager.plist
+
+# Stop
 launchctl unload "$PLIST"
 
-# 재시작
+# Restart
 launchctl unload "$PLIST" && launchctl load "$PLIST"
 ```
 
-## 제거
+---
+
+## HTTP API
+
+The API listens on `0.0.0.0:<api_port>` — intended for use over a **Tailscale** internal network.
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /status` | Returns `{"disablesleep": 0\|1}` |
+| `GET /sleep?value=1` | Block sleep (`pmset disablesleep 1`) |
+| `GET /sleep?value=0` | Allow sleep (`pmset disablesleep 0`) |
+
+If `api_token` is set, all requests must include the header `X-Token: <token>`.
 
 ```bash
-launchctl unload ~/Library/LaunchAgents/com.user.sleep-notifier.plist
-rm ~/Library/LaunchAgents/com.user.sleep-notifier.plist
-sudo rm /etc/sudoers.d/sleep-notifier
+# Example: block sleep remotely
+curl -H "X-Token: mytoken" http://<tailscale-ip>:8765/sleep?value=1
 ```
 
-## 파일 구조
+---
+
+## Language / i18n
+
+The app detects your macOS language automatically. To pin a specific language, set `"language"` in `config.json`:
+
+```json
+{ "language": "ja" }
+```
+
+Locale files live in `locales/*.json`. Each file contains UI strings and default Slack message templates. To customize Slack messages, set non-empty values in `messages.sleep` / `messages.wake` in `config.json` — these override the locale defaults.
+
+---
+
+## File Structure
 
 ```
-sleep-notifier/
-├── sleep_notifier.py              # 메인 스크립트
-├── config.json                    # 설정 파일
-├── com.user.sleep-notifier.plist  # LaunchAgent 설정
-└── setup.sh                       # 설치 스크립트
+sleep-manager/
+├── sleep_notifier.py                  # Main script (Python 3 + PyObjC)
+├── config.json                        # Configuration
+├── locales/
+│   ├── en.json                        # English
+│   ├── ko.json                        # Korean (한국어)
+│   ├── ja.json                        # Japanese (日本語)
+│   ├── zh-Hans.json                   # Simplified Chinese (简体中文)
+│   ├── zh-Hant.json                   # Traditional Chinese (繁體中文)
+│   ├── fr.json                        # French (Français)
+│   ├── de.json                        # German (Deutsch)
+│   └── es.json                        # Spanish (Español)
+├── net.sunho.sleep-manager.plist      # LaunchAgent definition
+└── setup.sh                           # Install script
 ```
 
-## 주의사항
+---
 
-- `pmset disablesleep 1` 상태에서는 덮개를 닫아도 CPU가 동작합니다. 배터리 소모에 주의하세요.
-- 앱 종료 전 메뉴바에서 **Sleep 허용하기**로 되돌려 주세요.
+## Uninstall
 
-## 라이선스
+```bash
+launchctl unload ~/Library/LaunchAgents/net.sunho.sleep-manager.plist
+rm ~/Library/LaunchAgents/net.sunho.sleep-manager.plist
+sudo rm /etc/sudoers.d/sleep-manager
+```
+
+---
+
+## Notes
+
+- With `pmset disablesleep 1` active, closing the lid keeps the CPU running — watch your battery.
+- Before quitting the app, use the menu bar to re-enable sleep if you had it blocked.
+
+---
+
+## License
 
 MIT

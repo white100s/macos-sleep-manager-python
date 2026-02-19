@@ -1,0 +1,14 @@
+{
+  "language_name": "日本語",
+  "status_checking": "状態確認中...",
+  "sleep_allowed": "スリープ許可中",
+  "sleep_blocked": "スリープ禁止中",
+  "allow_sleep": "スリープを許可",
+  "block_sleep": "スリープを禁止",
+  "quit": "終了",
+  "recent_history": "最近の履歴",
+  "event_sleep": "sleep",
+  "event_wake": "wake",
+  "slack_sleep": ":zzz: *{computer_name}* のふたが閉まりました。",
+  "slack_wake": ":sunny: *{computer_name}* のふたが開きました。"
+}

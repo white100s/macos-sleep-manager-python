@@ -1,0 +1,14 @@
+{
+  "language_name": "Español",
+  "status_checking": "Verificando estado...",
+  "sleep_allowed": "Suspensión permitida",
+  "sleep_blocked": "Suspensión bloqueada",
+  "allow_sleep": "Permitir suspensión",
+  "block_sleep": "Bloquear suspensión",
+  "quit": "Salir",
+  "recent_history": "Historial reciente",
+  "event_sleep": "sleep",
+  "event_wake": "wake",
+  "slack_sleep": ":zzz: *{computer_name}* tapa cerrada.",
+  "slack_wake": ":sunny: *{computer_name}* tapa abierta."
+}

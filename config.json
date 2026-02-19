@@ -1,10 +1,11 @@
 {
-  "slack_webhook_url": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL",
+  "slack_webhook_url": "",
   "include_computer_name": true,
   "computer_name": "",
+  "language": "",
   "messages": {
-    "sleep": ":zzz: *{computer_name}* 덮개가 닫혔습니다.",
-    "wake": ":sunny: *{computer_name}* 덮개가 열렸습니다."
+    "sleep": "",
+    "wake": ""
   },
   "api_port": 8765,
   "api_token": ""

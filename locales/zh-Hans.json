@@ -1,0 +1,14 @@
+{
+  "language_name": "简体中文",
+  "status_checking": "正在检查状态...",
+  "sleep_allowed": "允许睡眠",
+  "sleep_blocked": "禁止睡眠",
+  "allow_sleep": "允许睡眠",
+  "block_sleep": "禁止睡眠",
+  "quit": "退出",
+  "recent_history": "最近记录",
+  "event_sleep": "sleep",
+  "event_wake": "wake",
+  "slack_sleep": ":zzz: *{computer_name}* 盖子已关闭。",
+  "slack_wake": ":sunny: *{computer_name}* 盖子已打开。"
+}

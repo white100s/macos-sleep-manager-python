@@ -1,0 +1,14 @@
+{
+  "language_name": "Deutsch",
+  "status_checking": "Status wird geprüft...",
+  "sleep_allowed": "Ruhezustand erlaubt",
+  "sleep_blocked": "Ruhezustand blockiert",
+  "allow_sleep": "Ruhezustand erlauben",
+  "block_sleep": "Ruhezustand blockieren",
+  "quit": "Beenden",
+  "recent_history": "Letzte Ereignisse",
+  "event_sleep": "sleep",
+  "event_wake": "wake",
+  "slack_sleep": ":zzz: *{computer_name}* Deckel geschlossen.",
+  "slack_wake": ":sunny: *{computer_name}* Deckel geöffnet."
+}

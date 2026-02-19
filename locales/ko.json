@@ -1,0 +1,14 @@
+{
+  "language_name": "한국어",
+  "status_checking": "상태 확인 중...",
+  "sleep_allowed": "Sleep 허용 중",
+  "sleep_blocked": "Sleep 차단 중",
+  "allow_sleep": "Sleep 허용하기",
+  "block_sleep": "Sleep 차단하기",
+  "quit": "종료",
+  "recent_history": "최근 이력",
+  "event_sleep": "sleep",
+  "event_wake": "wake",
+  "slack_sleep": ":zzz: *{computer_name}* 덮개가 닫혔습니다.",
+  "slack_wake": ":sunny: *{computer_name}* 덮개가 열렸습니다."
+}

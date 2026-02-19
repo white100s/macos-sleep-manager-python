@@ -1,0 +1,14 @@
+{
+  "language_name": "繁體中文",
+  "status_checking": "正在確認狀態...",
+  "sleep_allowed": "允許睡眠",
+  "sleep_blocked": "禁止睡眠",
+  "allow_sleep": "允許睡眠",
+  "block_sleep": "禁止睡眠",
+  "quit": "結束",
+  "recent_history": "最近記錄",
+  "event_sleep": "sleep",
+  "event_wake": "wake",
+  "slack_sleep": ":zzz: *{computer_name}* 蓋子已關閉。",
+  "slack_wake": ":sunny: *{computer_name}* 蓋子已開啟。"
+}

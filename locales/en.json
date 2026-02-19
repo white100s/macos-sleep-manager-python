@@ -1,0 +1,14 @@
+{
+  "language_name": "English",
+  "status_checking": "Checking status...",
+  "sleep_allowed": "Sleep allowed",
+  "sleep_blocked": "Sleep blocked",
+  "allow_sleep": "Allow Sleep",
+  "block_sleep": "Block Sleep",
+  "quit": "Quit",
+  "recent_history": "Recent History",
+  "event_sleep": "sleep",
+  "event_wake": "wake",
+  "slack_sleep": ":zzz: *{computer_name}* lid closed.",
+  "slack_wake": ":sunny: *{computer_name}* lid opened."
+}
