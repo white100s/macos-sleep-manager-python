@@ -1,0 +1,9 @@
+{
+  "slack_webhook_url": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL",
+  "include_computer_name": true,
+  "computer_name": "",
+  "messages": {
+    "sleep": ":zzz: *{computer_name}* 덮개가 닫혔습니다.",
+    "wake": ":sunny: *{computer_name}* 덮개가 열렸습니다."
+  }
+}

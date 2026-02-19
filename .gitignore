@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 로그
+*.log
+
+# macOS
+.DS_Store
+
+# 개인 설정 (Webhook URL이 담길 수 있으므로 제외)
+# config.json은 플레이스홀더 URL 상태로만 커밋
