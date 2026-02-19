@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """
-macOS Sleep/Wake Slack Notifier + Sleep Toggle
+macOS Sleep/Wake Slack Notifier + Sleep Toggle + Remote HTTP API
 - 메뉴바 아이콘으로 Sleep 차단/허용 토글
 - 덮개 닫힘/열림 시 Slack 알림
+- Tailscale 망을 통한 원격 HTTP 제어 (GET /sleep?value=0|1, GET /status)
 """
 
 import json
 import socket
 import subprocess
+import threading
 import urllib.request
 from datetime import datetime
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import objc
 from Foundation import NSObject, NSWorkspace
@@ -94,6 +98,70 @@ def set_disablesleep(value: int):
             log(f"pmset disablesleep {value} failed: {result.stderr.strip()}")
     except Exception as e:
         log(f"pmset set error: {e}")
+
+
+# ── HTTP API 서버 ─────────────────────────────────────────────────────────────
+
+class SleepAPIHandler(BaseHTTPRequestHandler):
+    """
+    GET /status          → {"disablesleep": 0|1}
+    GET /sleep?value=1   → pmset disablesleep 1
+    GET /sleep?value=0   → pmset disablesleep 0
+    """
+
+    def _json(self, code: int, body: dict):
+        data = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", len(data))
+        # Tailscale 내부망 전용이므로 API 키 대신 토큰으로 간단 인증
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _check_token(self) -> bool:
+        config = load_config()
+        token = config.get("api_token", "")
+        if not token:
+            return True  # 토큰 미설정 시 인증 생략
+        return self.headers.get("X-Token") == token
+
+    def do_GET(self):
+        if not self._check_token():
+            self._json(401, {"error": "unauthorized"})
+            return
+
+        parsed = urlparse(self.path)
+        params = parse_qs(parsed.query)
+
+        if parsed.path == "/status":
+            state = get_disablesleep_state()
+            self._json(200, {"disablesleep": 1 if state else 0})
+
+        elif parsed.path == "/sleep":
+            if "value" not in params:
+                self._json(400, {"error": "missing ?value=0|1"})
+                return
+            raw = params["value"][0]
+            if raw not in ("0", "1"):
+                self._json(400, {"error": "value must be 0 or 1"})
+                return
+            value = int(raw)
+            set_disablesleep(value)
+            log(f"[API] disablesleep → {value} (from {self.client_address[0]})")
+            self._json(200, {"disablesleep": value})
+
+        else:
+            self._json(404, {"error": "not found"})
+
+    def log_message(self, fmt, *args):
+        log(f"[API] {self.client_address[0]} {fmt % args}")
+
+
+def start_api_server(port: int):
+    """별도 스레드에서 HTTP API 서버 실행."""
+    server = HTTPServer(("", port), SleepAPIHandler)
+    log(f"[API] Listening on port {port}")
+    server.serve_forever()
 
 
 # ── Sleep/Wake 감지 ──────────────────────────────────────────────────────────
@@ -226,6 +294,11 @@ def main():
 
     app = NSApplication.sharedApplication()
     app.setActivationPolicy_(NSApplicationActivationPolicyAccessory)  # Dock 숨김
+
+    # HTTP API 서버 백그라운드 스레드 시작
+    api_port = config.get("api_port", 8765)
+    t = threading.Thread(target=start_api_server, args=(api_port,), daemon=True)
+    t.start()
 
     delegate = AppDelegate.alloc().init()
     app.setDelegate_(delegate)

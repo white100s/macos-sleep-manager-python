@@ -5,5 +5,7 @@
   "messages": {
     "sleep": ":zzz: *{computer_name}* 덮개가 닫혔습니다.",
     "wake": ":sunny: *{computer_name}* 덮개가 열렸습니다."
-  }
+  },
+  "api_port": 8765,
+  "api_token": ""
 }
